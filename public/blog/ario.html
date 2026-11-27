@@ -384,146 +384,12 @@ that memory and give it back to the caller.
 
 
                     <p class="content" id="final-api">
-                        Because of batching I'd like to use an API that's heading towards compio but with a builder-plan 
-                        style type io.
-
-                        <pre><code class="language-rust">let mut io = Io::new();
-
-let file = io.file("foo.txt");
-
-let open = file.open(&mut io);
-let read = file.read_to_string(&mut io, 64 * 1024);
-let close = file.close(&mut io);
-
-io.soft_link([open, read])
-  .hard_link([read, close]);
-
-let result = io.submit().await?;</code></pre>
-
-                        This API should take care of handling edge cases to prevent dead locking and handling behavior for soft link errors.
-                        The bookkeeping ensures runtime waker does not get invalidated during the execution of the operation which can cause your future to never be polled again.
-                    </p>
-                    <p>IO Uring Buf ring allows you to manage ring buffers to gain advantage with sockets <a href=" https://docs.rs/io_uring_buf_ring/latest/io_uring_buf_ring/">See here</a></p>
-
-                    <p class="content">
-                        I'm visioning O_DIRECT reads to look like 
-<pre><code class="language-rust">let file = io.file("huge.dat")
-    .read_only()
-    .direct();
-
-let mut pool = FixedPool::new()
-    .entries(64)
-    .buffer_size(256 * 1024);
-
-let open = io.open(file);
-
-let read = io.read_fixed(
-    file,
-    pool.buffer(3),
-    4 * 1024 * 1024,
-    256 * 1024,
-);
-
-let close = io.close(file);
-
-io.soft_link([open, read])
-  .hard_link([read, close]);
-
-let (result, pool) = io.submit(pool).await?;
-
-let buf = pool.buffer(3);
-
-println!("{:?}", &buf[..result.bytes(read)?]);</code></pre>
-
-                    </p>
-                    <p class="content">
-
-                        So is everyone just doing file I/O with io-uring what about sockets? there are some nice optimizations that come with sockets 
-                        but first we should finalize on an API to support completion based I/O with a work 
-                        stealing battle tested runtime on tokio_unstable. More on sockets soon
-                    </p>
-
-                    <p class="content">
-                        <blockquote>1st November Update</blockquote>
-                    </p>
-
-
-                    <p class="content">
-                        After a month, we decided to want to have callbacks instead to allow defined operations with io uring supported operations implemented in tokio internals. The work is in progress and API now looks more like
-                    </p>
-
-<pre><code class="language-rust">use std::io;
-use io_uring::cqueue;
-use tokio::sync::oneshot;
-use tokio::io::uring::{bytes, CompletionAction, FixedPool, Handle, Op, Ops, Submission};
-
-struct ReadHuge {
-    pool: FixedPool,
-    read: Op,
-    n: io::Result<usize>, // overwritten by the read's CQE, even a cancelled one
-    tx: oneshot::Sender<(io::Result<usize>, FixedPool)>,
-}
-
-unsafe fn on_read(io: &mut Submission<'_>, cqe: cqueue::Entry, data: *mut ()) -> CompletionAction {
-    let st = unsafe { &mut *data.cast::<ReadHuge>() };
-
-    if Op::of(&cqe) == st.read {
-        // ECANCELED here means the open failed and the soft link cut the chain.
-        st.n = bytes(&cqe);
-    }
-
-    if io.in_flight() == 0 {
-        // Last CQE of the chain: send back the result and the pool, then free the state.
-        let ReadHuge { pool, n, tx, .. } = *unsafe { Box::from_raw(data.cast::<ReadHuge>()) };
-        let _ = tx.send((n, pool));
-    }
-
-    CompletionAction::Remove
-}
-
-#[tokio::main]
-async fn main() -> io::Result<()> {
-    let mut io = Handle::current();
-
-    let file = io.file("huge.dat").read_only().direct();
-
-    let pool = FixedPool::new()
-        .entries(64)
-        .buffer_size(256 * 1024);
-
-    let open = io.open(file);
-
-    let read = io.read_fixed(
-        file,
-        pool.buffer(3),
-        4 * 1024 * 1024,
-        256 * 1024,
-    );
-
-    let close = io.close(file);
-
-    io.soft_link([open, read])
-      .hard_link([read, close]);
-
-    let (tx, rx) = oneshot::channel();
-    let st = Box::new(ReadHuge { pool, read, n: Ok(0), tx });
-    unsafe { io.submit(on_read, Box::into_raw(st).cast()) }?;
-
-    let (n, pool) = rx.await.expect("callback always replies");
-
-    println!("{:?}", &pool.buffer(3)[..n?]);
-    Ok(())
-}
-</code></pre>
-
-                    <p class="content">
                         <blockquote>16th November Update</blockquote>
                     </p>
 
                     <p class="content">
-                        Callbacks are out. A callback could submit more operations from the completion path and contend on the ring,
-                        and a hand written op trait could deadlock if it was implemented wrong. <a class="underline" href="https://github.com/tokio-rs/tokio/pull/8778">tokio#8778</a>
-                        replaces them with <code>Ring</code>, a builder that collects operations and submits them all at once.
+                        <a class="underline" href="https://github.com/tokio-rs/tokio/pull/8778">tokio#8778</a>
+                        adds <code>Ring</code>, a builder that collects operations and submits them all at once.
                         <code>submit().await</code> gives back one <code>(io::Result&lt;usize&gt;, Option&lt;Vec&lt;u8&gt;&gt;)</code> per operation,
                         in the order they were added, buffer included so a short read or write can be retried.
                         <code>link()</code> runs the next operation only if the last one fully succeeded, <code>hard_link()</code> runs it regardless.
@@ -607,6 +473,54 @@ let contents = ring
                         A <code>Ring</code> only holds pending operations and doesn't need a runtime to be built, so each spawned task makes its own.
                         A submission bigger than the submission queue is split up automatically when nothing is linked; one with links has to fit in it.
                         Dropping the <code>Submit</code> future doesn't cancel anything: buffers and file descriptors stay alive until the kernel is done with them.
+                    </p>
+
+                    <p class="content">
+                        Fixed files and fixed buffers build on the same <code>Ring</code>. <code>Ring::with_fixed_buffers</code> takes an array of buffers
+                        and returns a ring with <code>read_fixed</code>, <code>write_fixed</code> and the other fixed operations on it.
+                        <code>register_file</code> takes ownership of a <code>File</code> or an <code>OwnedFd</code> and registers it as a fixed file.
+                        The ring owns both, so neither can be freed while the kernel is still using them.
+                    </p>
+
+<pre><code class="language-rust">use std::{array, fs::File};
+use tokio::io::uring::Ring;
+
+const CHUNK: usize = 256 * 1024;
+
+// The ring takes ownership of the buffers and registers them as fixed buffers.
+let bufs: [Vec&lt;u8&gt;; 4] = array::from_fn(|_| vec![0u8; CHUNK]);
+let mut ring = Ring::with_fixed_buffers(bufs);
+
+// A File or an OwnedFd: the ring takes ownership and registers it as a fixed file.
+let file = ring.register_file(File::open("huge.dat")?);
+
+// Read the first four chunks in parallel, each into its own fixed buffer.
+let done = ring
+    .batch(0..4, |ring, i| ring.read_fixed(file, i, (i * CHUNK) as u64))
+    .submit()
+    .await;
+
+for (i, (read, _)) in done.into_iter().enumerate() {
+    // No buffer comes back in the tuple, it stays in the ring.
+    let n = read?;
+    println!("chunk {i}: {:?}", &amp;ring.buffer(i)[..n]);
+}</code></pre>
+
+                    <p class="content">
+                        Static buffers work as well, for example <code>&amp;'static mut [u8]</code> slices allocated once at startup:
+                    </p>
+
+<pre><code class="language-rust">let bufs: [&amp;'static mut [u8]; 4] =
+    array::from_fn(|_| Box::leak(vec![0u8; CHUNK].into_boxed_slice()));
+let mut ring = Ring::with_fixed_buffers(bufs);</code></pre>
+
+                    <p>IO Uring Buf ring allows you to manage ring buffers to gain advantage with sockets <a href="https://docs.rs/io_uring_buf_ring/latest/io_uring_buf_ring/">See here</a></p>
+
+                    <p class="content">
+
+                        So is everyone just doing file I/O with io-uring what about sockets? there are some nice optimizations that come with sockets
+                        but first we should finalize on an API to support completion based I/O with a work
+                        stealing battle tested runtime on tokio_unstable. More on sockets soon
                     </p>
 
 
