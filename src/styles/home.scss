@@ -1,0 +1,398 @@
+// Home page: rows of cards that scroll sideways, with the name sheet
+// between the blog and the projects
+
+// Even rhythm between the blocks of the page
+main > * + * {
+  margin-top: clamp(2.75rem, 8vh, 4.5rem);
+}
+
+.hero {
+  // Fades in on scroll (.reveal) instead of on load
+  animation: none;
+
+  .title--hero {
+    font-size: clamp(2.25rem, 6.4vw, 4.25rem);
+    line-height: 0.98;
+  }
+
+  .lede {
+    margin-top: 1.1rem;
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+  }
+
+  em {
+    font-style: normal;
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+// A titled row of cards
+.shelf {
+  scroll-margin-top: 1rem;
+}
+
+.shelf-head {
+  width: var(--sheet-w);
+  margin: 0 auto clamp(0.5rem, 1.5vh, 1rem);
+  padding: 0 0.25rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.shelf-eyebrow {
+  @extend %kicker;
+  margin-bottom: 0.5rem;
+  color: $accent;
+}
+
+.shelf-title {
+  @extend %title;
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+  color: $fg;
+}
+
+.shelf-nav {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+
+  &[hidden] { display: none; }
+}
+
+.shelf-btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(236, 239, 244, 0.1);
+  color: $fg;
+  font: 700 1.05rem/1 $font-mono;
+  cursor: pointer;
+  transition: background 0.25s $ease, color 0.25s $ease, opacity 0.25s $ease;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: $accent;
+    color: $ink;
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+// The scroll row. It runs the full width of the window, so cards slide off
+// the right edge, but padding and snap points keep the first card in line
+// with the sheet above. The bottom padding leaves room for card shadows,
+// which the scroll box would otherwise clip.
+.track {
+  --card-w: min(84vw, 340px);
+  --gap: 1rem;
+
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--card-w);
+  gap: var(--gap);
+  margin: 0 0 -2.25rem;
+  padding: 0.75rem var(--edge) 3rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar { display: none; }
+
+  > li {
+    display: flex;
+    scroll-snap-align: start;
+  }
+
+  // Tablets: two cards and a peek of the third
+  @include media-query-min-width($phone + 1) {
+    --card-w: clamp(300px, 44vw, 380px);
+    --gap: 1.25rem;
+  }
+
+  @include media-query-min-width($tablet + 1) {
+    --card-w: 360px;
+  }
+
+  // Wider cards for the side-by-side layout (blog)
+  &--wide {
+    --card-w: min(86vw, 420px);
+
+    @include media-query-min-width($phone + 1) {
+      --card-w: clamp(440px, 72vw, 560px);
+    }
+
+    @include media-query-min-width($tablet + 1) {
+      --card-w: 540px;
+    }
+  }
+}
+
+// Card: a smaller version of the sheet
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: $paper;
+  color: $ink;
+  overflow: hidden;
+  border-radius: $radius-card;
+  box-shadow: $shadow-card;
+  transition: transform 0.35s $ease, box-shadow 0.35s $ease;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: $shadow-card-hover;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $accent;
+    outline-offset: 4px;
+  }
+
+  .kicker {
+    margin-bottom: 0.6rem;
+    font-size: 0.72rem;
+  }
+}
+
+// Dark panel across the top of a card, edge to edge, for a photo, logo or
+// code glyph. The card's rounded corners clip it.
+.card-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(136, 192, 208, 0.2), transparent 62%),
+    $bg;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s $ease;
+  }
+
+  // Square logo on a matching background: show all of it, on a flat panel
+  // so the logo's own background doesn't show as a box
+  &--logo {
+    background: $bg;
+
+    img {
+      width: 58%;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+  }
+
+  // Two logos side by side, e.g. Tokio + Linux
+  &--duo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.75rem, 4%, 1.25rem);
+  }
+
+  // Wide images (a slide, the GitHub summary): fit inside without cropping
+  &--fit img {
+    object-fit: contain;
+  }
+
+  // A slide fills the panel edge to edge, black on black
+  &--black {
+    background: #000;
+  }
+}
+
+// The GitHub summary has its own border, so give it some air
+.card-cover--fit:not(.card-cover--black) img {
+  width: 92%;
+  height: auto;
+}
+
+.card:hover .card-cover img {
+  transform: scale(1.04);
+}
+
+// Rounded app-icon style tile for a logo
+.logo-tile {
+  display: grid;
+  place-items: center;
+  width: 34%;
+  aspect-ratio: 1;
+  padding: 7%;
+  overflow: hidden;
+  border-radius: 16%;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  // The logo image already has its own background: let it fill the tile
+  &--fill {
+    padding: 0;
+
+    img { object-fit: cover; }
+  }
+}
+
+.duo-plus {
+  font-family: $font-mono;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 700;
+  color: $accent;
+}
+
+.card-glyph {
+  padding: 1rem;
+  font-family: $font-mono;
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: $fg;
+  white-space: nowrap;
+
+  b {
+    font-weight: 700;
+    color: $accent;
+  }
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.25rem 1.4rem 1.35rem;
+}
+
+.card-title {
+  @extend %title;
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+
+.card-text {
+  display: -webkit-box;
+  margin: 0.65rem 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: $ink-soft;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: auto 0 0;
+  padding-top: 1.25rem;
+  font-size: 0.9rem;
+  color: $muted;
+
+  > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .arrow {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: $tint;
+    color: $ink;
+    font-weight: 700;
+    transition: background 0.3s $ease, transform 0.3s $ease;
+  }
+}
+
+.card:hover .card-meta .arrow,
+.card:focus-visible .card-meta .arrow {
+  background: $accent;
+  transform: translateX(3px);
+}
+
+// Blog card: words on the left, picture on the right, full card height
+.card--side {
+  flex-direction: row;
+  min-height: 17rem;
+
+  .card-body {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .card-text {
+    -webkit-line-clamp: 5;
+  }
+
+  .card-cover {
+    flex: 0 0 42%;
+    aspect-ratio: auto;
+
+    // Fill the column without the photo's own size stretching the card
+    > img {
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  // The two logos stack in the narrow column, clear of the edges
+  .card-cover--duo {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+  }
+
+  .logo-tile {
+    width: 40%;
+  }
+
+  @include media-query($phone) {
+    min-height: 15rem;
+
+    .card-cover { flex-basis: 38%; }
+
+    .card-body { padding: 1.1rem 1rem 1.1rem 1.15rem; }
+
+    .card-title { font-size: 1.2rem; }
+
+    .card-text {
+      font-size: 0.875rem;
+      -webkit-line-clamp: 5;
+    }
+
+    .card-cover--duo { padding: 0.75rem 0.5rem; }
+
+    .logo-tile { width: 70%; }
+  }
+}

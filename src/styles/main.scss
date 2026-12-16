@@ -1,254 +1,199 @@
 @import 'colors.scss';
 @import 'reset.scss';
-@import "~rfs/scss";
 
-$grid-bp: 940px;
-$main-text-bp: 600px;
-$gutter: clamp(1rem, 3vw, 3rem);
+$phone: 640px;
+$tablet: 1023px;
 
-// Shared building blocks
-%display {
+// One column for every page, the same width the talk and resume sheets use.
+// --edge is the gap between the viewport and that column, so scroll rows
+// that run full width can still start in line with it.
+:root {
+  --sheet-w: min(100% - 2rem, 980px);
+  --edge: calc((100% - var(--sheet-w)) / 2);
+}
+
+// Shared type
+%kicker {
+  margin: 0 0 0.8rem;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $accent-deep;
+}
+
+%title {
+  margin: 0;
   font-family: $font-display;
   font-weight: 900;
-  font-variation-settings: 'wdth' 120;
-  text-transform: uppercase;
-  line-height: 0.9;
-  letter-spacing: 0.01em;
+  font-variation-settings: 'wdth' 112;
+  line-height: 1.05;
+  color: $ink;
+  overflow-wrap: anywhere;
 }
 
-%eyebrow {
+// Page canvas: night with a faint frost glow at the top
+html {
+  background: $bg;
+}
+
+body {
+  background:
+    radial-gradient(1100px 480px at 50% -12%, rgba(136, 192, 208, 0.18), transparent 70%),
+    $bg;
+}
+
+// Bar above the first sheet
+.topbar {
+  width: var(--sheet-w);
+  margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin: 0;
+  gap: 1rem clamp(1rem, 3vw, 2rem);
+  padding: clamp(1.25rem, 6vh, 3.5rem) 0.25rem 1.25rem;
   font-family: $font-mono;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: $accent;
+  color: $fg-2;
 
-  &::before {
-    content: '';
-    width: 2.5rem;
-    height: 4px;
-    background: currentColor;
+  a {
+    color: $fg-2;
+    transition: color 0.2s $ease, background 0.25s $ease, border-color 0.25s $ease;
+
+    &:hover,
+    &:focus-visible { color: $accent; }
+  }
+
+  .topbar-start {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .clock {
+    color: $muted-dark;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .topbar-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+    margin-left: auto;
+  }
+
+  // Small phones: links drop to their own row under the brand and the pill
+  @include media-query($phone) {
+    flex-wrap: wrap;
+    font-size: 0.72rem;
+
+    .clock { display: none; }
+
+    .topbar-links {
+      order: 3;
+      width: 100%;
+      margin-left: 0;
+    }
+
+    .pill { margin-left: auto; }
   }
 }
 
-// Reflector: a solid fill sweeps in from below and a glossy streak crosses the surface.
-// Set --fill / --on-fill on the element to pick the hover colours.
-%reflector {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  transition: color 0.35s $ease, box-shadow 0.35s $ease, transform 0.35s $ease;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--fill, #{$accent});
-    transform: scaleY(0);
-    transform-origin: 50% 100%;
-    transition: transform 0.45s $ease-emphasized;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -60%;
-    width: 40%;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(100deg, transparent, rgba(236, 239, 244, 0.45), transparent);
-    transform: skewX(-20deg) translateX(0);
-    opacity: 0;
-  }
+// Filled pill, no outline
+.topbar .pill {
+  flex-shrink: 0;
+  padding: 0.6rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(236, 239, 244, 0.1);
+  color: $fg;
 
   &:hover,
   &:focus-visible {
-    color: var(--on-fill, #{$bg});
+    background: $accent;
+    color: $ink;
+  }
+}
 
-    &::before { transform: scaleY(1); }
+// The sheet: the big rounded paper card from the talk page
+.sheet {
+  width: var(--sheet-w);
+  margin-inline: auto;
+  padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1.5rem, 4vw, 3rem);
+  background: $paper;
+  color: $ink;
+  border-radius: $radius-sheet;
+  box-shadow: $shadow-sheet;
+  animation: rise 0.7s $ease both;
+}
 
-    &::after {
-      opacity: 1;
-      transform: skewX(-20deg) translateX(450%);
-      transition: transform 0.8s $ease, opacity 0.2s linear;
+.kicker { @extend %kicker; }
+
+.title {
+  @extend %title;
+  font-size: clamp(1.75rem, 4.2vw, 2.75rem);
+}
+
+.lede {
+  margin: 0.9rem 0 0;
+  max-width: 62ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: $ink-soft;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: $muted;
+
+  .sep {
+    margin: 0 0.45rem;
+    color: $rule;
+  }
+
+  a {
+    color: $ink-soft;
+    transition: color 0.2s $ease;
+
+    &:hover,
+    &:focus-visible {
+      color: $accent-deep;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
   }
 }
 
-%button {
-  @extend %reflector;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
-  border: 2px solid $fg;
-  border-radius: 0;
-  font-family: $font-display;
-  font-weight: 900;
-  font-variation-settings: 'wdth' 120;
-  font-size: clamp(1.25rem, 2.6vw, 2.25rem);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  color: $fg;
-  --fill: #{$accent};
-  --on-fill: #{$bg};
-
-  &:hover {
-    border-color: $accent;
-  }
-
+hr {
+  height: 1.5px;
+  margin: 2rem 0;
+  border: 0;
+  background: $rule;
 }
 
-// Page canvas
-html, .bg {
-  background: $background-color;
-}
-
-body {
-  position: relative;
-}
-
-.container-lg.bg {
-  background: transparent;
-}
-
-.container-lg {
-  margin: 0 auto;
-  padding-right: $gutter;
-  padding-left: $gutter;
-  width: 100%;
-  max-width: 1400px;
-}
-
-// Band whose background runs edge to edge while its content stays in the column
-%band {
-  box-shadow: 0 0 0 100vmax var(--band-bg);
-  clip-path: inset(0 -100vmax);
-}
-
-.main-text {
-  @extend %display;
-  margin: 0;
-  color: $fg;
-
-  .alt { color: $accent; }
-}
-
-// Github profile card
-.profile {
-  position: relative;
-  border: 2px solid $fg;
-  background: $surface;
-  box-shadow: $elev-3;
-  transition: border-color 0.3s $ease, box-shadow 0.3s $ease, transform 0.3s $ease;
-
-  a {
-    display: block;
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    filter: grayscale(1) contrast(1.15);
-    transition: filter 0.4s $ease;
-  }
+// Links in running text
+.underline {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgba(94, 129, 172, 0.45);
+  text-underline-offset: 3px;
+  transition: color 0.2s $ease, text-decoration-color 0.2s $ease;
 
   &:hover,
-  &:focus-within {
-    border-color: $accent;
-    box-shadow: $elev-3;
-
-    img { filter: none; }
-  }
-
-  @include media-query($grid-bp) {
-    margin-top: 2.5rem;
+  &:focus-visible {
+    color: $accent-deep;
+    text-decoration-color: currentColor;
   }
 }
 
-// Sections
-.section {
-  padding-top: clamp(4rem, 10vh, 7rem);
-  scroll-margin-top: 72px;
-}
-
-.section-eyebrow {
-  @extend %eyebrow;
-  margin-bottom: 1.25rem;
-}
-
-hr {
-  height: 2px;
-  margin: 0;
-  border: 0;
-  background: $fg;
-}
-
-p {
-  font-weight: 450;
-}
-
-.underline {
-  cursor: pointer;
-  background-image: linear-gradient($accent, $accent);
-  background-repeat: no-repeat;
-  background-size: 100% 3px;
-  background-position: 0 100%;
-  transition: background-size 0.3s $ease, color 0.2s ease;
-
-  &:hover {
-    background-size: 100% 100%;
-    color: $bg;
-  }
-}
-
-button {
-  @extend %button;
-  cursor: pointer;
-  background: transparent;
-}
-
-// Material ripple, injected by main.js
-.ripple {
-  position: absolute;
-  z-index: 2;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.28;
-  pointer-events: none;
-  transform: translate(-50%, -50%) scale(0);
-  animation: ripple 0.6s $ease forwards;
-}
-
-@import 'header.scss';
-@import 'footer.scss';
-
-main {
-  @import 'first-page.scss';
-  @import 'second-page.scss';
-  @import 'blog-post.scss';
-
-  .third-page {
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
-}
-
-
-a {
-  color: red !important;
-}
 // Progress bar across the top of a post (added by main.js)
 .read-progress {
   position: fixed;
@@ -262,4 +207,7 @@ a {
   background: $accent;
 }
 
+@import 'home.scss';
+@import 'blog-post.scss';
+@import 'footer.scss';
 @import 'animations.scss';

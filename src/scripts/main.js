@@ -9,7 +9,9 @@ const formatAMPM = (date) => {
   return `${hours}:${minutes}`;
 };
 
-// Clock in the header
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// Clock in the top bar
 const span = document.getElementById('span');
 
 if (span) {
@@ -20,15 +22,6 @@ if (span) {
   time();
   setInterval(time, 1000);
 }
-
-// Frosted header once the page scrolls
-const header = document.querySelector('header');
-
-const onScroll = () => {
-  if (header) {
-    header.classList.toggle('is-scrolled', window.scrollY > 8);
-  }
-};
 
 // Reading progress on blog posts
 const post = document.querySelector('.blog-post');
@@ -48,9 +41,6 @@ if (post) {
   window.addEventListener('scroll', updateProgress, { passive: true });
   updateProgress();
 }
-
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
 
 // Fade sections in as they enter the viewport
 const reveals = document.querySelectorAll('.reveal');
@@ -73,20 +63,61 @@ if ('IntersectionObserver' in window) {
   reveals.forEach((el) => el.classList.add('is-visible'));
 }
 
-// Material ripple on interactive surfaces
-const rippleTargets = document.querySelectorAll(
-  'header .center-part a, .links a, .first-page-blog li a, .projects .card',
-);
+// Card rows: previous / next buttons that page by whole cards. They only
+// show when the row overflows, and each disables at its end of the row.
+document.querySelectorAll('[data-shelf]').forEach((shelf) => {
+  const track = shelf.querySelector('.track');
+  const nav = shelf.querySelector('.shelf-nav');
 
-rippleTargets.forEach((el) => {
-  el.addEventListener('pointerdown', (e) => {
-    const rect = el.getBoundingClientRect();
-    const ripple = document.createElement('span');
-    ripple.className = 'ripple';
-    ripple.style.setProperty('--size', `${Math.max(rect.width, rect.height) * 2.2}px`);
-    ripple.style.left = `${e.clientX - rect.left}px`;
-    ripple.style.top = `${e.clientY - rect.top}px`;
-    el.appendChild(ripple);
-    ripple.addEventListener('animationend', () => ripple.remove());
-  });
+  if (!track || !nav) return;
+
+  const prev = nav.querySelector('[data-dir="-1"]');
+  const next = nav.querySelector('[data-dir="1"]');
+
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth;
+
+    nav.hidden = max <= 2;
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft >= max - 2;
+  };
+
+  const page = (dir) => {
+    const card = track.querySelector('li');
+
+    if (!card) return;
+
+    const style = getComputedStyle(track);
+    const gap = parseFloat(style.columnGap) || 0;
+    const step = card.getBoundingClientRect().width + gap;
+    const view = track.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const count = Math.max(1, Math.floor((view + gap) / step));
+
+    track.scrollBy({
+      left: dir * step * count,
+      behavior: reduceMotion.matches ? 'auto' : 'smooth',
+    });
+  };
+
+  prev.addEventListener('click', () => page(-1));
+  next.addEventListener('click', () => page(1));
+
+  let frame = 0;
+
+  track.addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    },
+    { passive: true },
+  );
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(update).observe(track);
+  } else {
+    window.addEventListener('resize', update);
+  }
+
+  update();
 });

@@ -18,8 +18,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- Animate.css -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
   <!-- CSS File -->
   <link rel="stylesheet" href="./assets/styles/main.css">
 
@@ -38,145 +36,212 @@
      crossorigin="anonymous"></script>
 </head>
 
-<body class="bg">
-  <header>
-    <div class="parent container-lg">
-      <nav class="center-part" aria-label="Sections">
-        <a href="#blog">blog</a>
-        <a href="#projects">projects</a>
-        <a href="#talks">talks</a>
-        <a href="#links">links</a>
-      </nav>
-      <div class="right-part">
-        <p class="no-margin-padding" id="span"></p>
-      </div>
+<body>
+  <nav class="topbar" aria-label="Sections">
+    <div class="topbar-start">
+      <a href="/">dakshu.xyz</a>
+      <span class="clock" id="span"></span>
     </div>
-  </header>
-  <div class="container-lg bg">
-    <main>
-      <section class="section first-page first-page-blog" id="blog">
-        <p class="section-eyebrow reveal">Writing</p>
-        <h4 class="main-text reveal">MyBlog</h4>
-        <ul>
-          <li class="reveal"><a href="./blog/ario.html"><span class="num" aria-hidden="true">01</span><span>Tokio and io-uring</span><span class="arrow" aria-hidden="true">→</span></a></li>
-          <li class="reveal" style="--delay: .08s"><a href="./blog/arj.html"><span class="num" aria-hidden="true">02</span><span>A ros2 journey</span><span class="arrow" aria-hidden="true">→</span></a></li>
-          <li class="reveal" style="--delay: .16s"><a href="./blog/dpmucl.html"><span class="num" aria-hidden="true">03</span><span>Debugging proc macros using croc-look</span><span class="arrow" aria-hidden="true">→</span></a></li>
-        </ul>
-      </section>
-
-      <section class="first-page">
-        <div class="intro-para content">
-          <div class="links reveal" id="links">
-            <h2>Links</h2>
-            <div class="link-row">
-              <h3><a href="https://github.com/Daksh14"><span>Github</span><span class="arrow" aria-hidden="true">↗</span></a></h3>
-              <h3><a href="https://mailhide.io/e/pcelTq87"><span>Email</span><span class="arrow" aria-hidden="true">↗</span></a></h3>
-              <h3><a href="https://www.linkedin.com/in/daksh-upadhyay-94a817243/"><span>LinkedIn</span><span class="arrow" aria-hidden="true">↗</span></a></h3>
-            </div>
-          </div>
-          <div class="profile reveal" style="--delay: .1s">
-            <a href="https://github.com/Daksh14">
-              <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=daksh14&theme=nord_dark" alt="Daksh14 on GitHub: contribution summary" loading="lazy">
-            </a>
-          </div>
-        </div>
-        <div class="intro reveal">
-          <h1 class="main-text" aria-label="Daksh Upadhyay">
-            Daksh <span class="alt">Upadhyay</span>
-          </h1>
-          <p>I write about software and experiment. I admire <em>Rust</em> for safe, reliable code, and love programming <em>robots, system kernels, bare metal and servers</em>.</p>
-        </div>
-      </section>
-
-      <section class="section second-page" id="projects">
-        <p class="section-eyebrow reveal">Open source</p>
-        <h2 class="reveal">Projects</h2>
-        <div class="projects">
-          <div class="turtlebot reveal">
-            <div class="card">
-              <div>
-                <h1><a href="https://github.com/Daksh14/turtlebot3-rust">Turtlebot3-rust</a></h1>
-                <h3>yolov8 object detection and ros2 lidar obstacle avoidance with navigation in rust for the turtlebot3</h3>
-              </div>
-            </div>
-          </div>
-          <div class="octane reveal" style="--delay: .08s">
-            <div class="card">
-              <div>
-                <h1><a href="https://github.com/OctaneWeb/Octane">Octane</a></h1>
-                <h3>An experimental, multithreaded web server with its own HTTP implementation</h3>
-              </div>
-            </div>
-          </div>
-          <div class="rtoml reveal">
-            <div class="card">
-              <div>
-                <h1><a href="https://github.com/Daksh14/Rtoml">Rtoml</a></h1>
-                <h3>An experimental TOML lexer and parser written in rust</h3>
-              </div>
-            </div>
-          </div>
-          <div class="croc-look reveal" style="--delay: .08s">
-            <div class="card">
-              <div>
-                <h1><a href="https://github.com/Daksh14/croc-look">croc-look</a></h1>
-                <h3>A tool to make testing and debuging proc macros easier</h3>
-              </div>
-            </div>
-          </div>
-          <div class="iso-rs reveal" style="--delay: .16s">
-            <div class="card">
-              <div>
-                <h1><a href="https://github.com/dashxhq/iso-rs">iso-rs</a></h1>
-                <h3>A tool to query ISO country data</h3>
-              </div>
-            </div>
-          </div>
-          <div class="sanitizer reveal">
-            <div class="card">
-              <div>
-                <h1><a href="https://github.com/dashxhq/sanitizer">Sanitizer</a></h1>
-                <h3>A procedural macro to sanitize struct fields</h3>
-              </div>
-            </div>
-          </div>
-          <div class="co-chat reveal" style="--delay: .08s">
-            <div class="card">
-              <div>
-                <h1><a href="https://github.com/Daksh14/Co-Chat">Co-Chat</a></h1>
-                <h3>A real time C# chat application made using SignalR</h3>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section second-page talks" id="talks">
-        <p class="section-eyebrow reveal">Speaking</p>
-        <h2 class="reveal">Talks</h2>
-        <div class="projects">
-          <div class="wasm-zero reveal">
-            <div class="card">
-              <div>
-                <h1><a href="./wasm_talk/">wasm_zero</a></h1>
-                <h3>Developing with WASM targets: Rust's WebAssembly targets, crossing the FFI boundary, zero-copy serialisation with rkyv, and Exu</h3>
-                <p class="card-meta">Talk &middot; 11 slides &middot; PDF</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <div class="third-page" style="display: none">
-        <div class="title-text"><p class="inline-text"><span class="color-7">ITS THIS A DREAM</span><span class="color-5">?</span></p></div>
-        <iframe style="border: 0; width: 100%; height: 42px;" src="https://bandcamp.com/EmbeddedPlayer/album=3328792103/size=small/bgcol=ffffff/linkcol=0687f5/track=1822786663/transparent=true/" seamless><a href="https://fantasy-deluxe.bandcamp.com/album/midnight-radio-deluxe">MIDNIGHT RADIO DELUXE by ΣPSON</a></iframe>
-      </div>
-    </main>
-  </div>
-  <footer>
-    <div class="container-lg">
-      <p>Made with <a class="underline" href="https://www.nordtheme.com/">Nordtheme</a> and <a class="underline" href="https://fonts.google.com/specimen/Roboto+Flex">Roboto Flex</a></p>
+    <div class="topbar-links">
+      <a href="#blog">Blog</a>
+      <a href="#projects">Projects</a>
+      <a href="#talks">Talks</a>
     </div>
+    <a class="pill" href="https://mailhide.io/e/pcelTq87">Get in touch</a>
+  </nav>
+
+  <main>
+    <section class="shelf" id="blog" aria-labelledby="blog-title" data-shelf>
+      <div class="shelf-head reveal">
+        <div>
+          <p class="shelf-eyebrow">Writing &middot; 3 posts</p>
+          <h2 class="shelf-title" id="blog-title">MyBlog</h2>
+        </div>
+        <div class="shelf-nav" hidden>
+          <button class="shelf-btn" type="button" data-dir="-1" aria-controls="blog-track" aria-label="Previous posts">&larr;</button>
+          <button class="shelf-btn" type="button" data-dir="1" aria-controls="blog-track" aria-label="Next posts">&rarr;</button>
+        </div>
+      </div>
+      <ul class="track track--wide reveal" id="blog-track" aria-label="Blog posts">
+        <li>
+          <a class="card card--side" href="./blog/ario.html">
+            <div class="card-body">
+              <p class="kicker">01 &middot; 8 min read</p>
+              <h3 class="card-title">Tokio and io-uring</h3>
+              <p class="card-text">Completion based IO vs readiness based IO, and driving io-uring submissions from Tokio&rsquo;s scheduler.</p>
+              <p class="card-meta"><span>30 Sep 2026</span><span class="arrow" aria-hidden="true">&rarr;</span></p>
+            </div>
+            <div class="card-cover card-cover--duo" aria-hidden="true">
+              <span class="logo-tile logo-tile--fill"><img src="https://avatars.githubusercontent.com/u/20248544?s=240&amp;v=4" alt="" width="240" height="240" loading="lazy" decoding="async"></span>
+              <span class="duo-plus">+</span>
+              <span class="logo-tile"><img src="https://upload.wikimedia.org/wikipedia/commons/3/35/Tux.svg" alt="" width="265" height="314" loading="lazy" decoding="async"></span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="card card--side" href="./blog/arj.html">
+            <div class="card-body">
+              <p class="kicker">02 &middot; 10 min read</p>
+              <h3 class="card-title">A ros2 journey</h3>
+              <p class="card-text">Programming a TurtleBot3 with ROS2 Jazzy and Rust: async r2r bindings, Tokio tasks, lidar scanning, YOLOv8 object detection and Raspberry Pi cross-compilation.</p>
+              <p class="card-meta"><span>28 May 2025</span><span class="arrow" aria-hidden="true">&rarr;</span></p>
+            </div>
+            <div class="card-cover">
+              <img src="https://i.ibb.co/7JmvBCwc/IMG-3799.jpg" alt="" width="3024" height="2818" loading="lazy" decoding="async" style="object-position: 60% 50%">
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="card card--side" href="./blog/dpmucl.html">
+            <div class="card-body">
+              <p class="kicker">03 &middot; 5 min read</p>
+              <h3 class="card-title">Debugging proc macros using croc-look</h3>
+              <p class="card-text">A clean, live-reloading TUI view of macro-generated code, with modules, nested paths and the --watch flag.</p>
+              <p class="card-meta"><span>11 Aug 2022</span><span class="arrow" aria-hidden="true">&rarr;</span></p>
+            </div>
+            <div class="card-cover">
+              <img src="https://i.imgur.com/eu8WilNh.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="object-position: 80% 0">
+            </div>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <header class="sheet hero reveal">
+      <p class="kicker">Rust dev &middot; UI/UX designer</p>
+      <h1 class="title title--hero">Daksh Upadhyay</h1>
+      <p class="lede">I write about software and experiment. I admire <em>Rust</em> for safe, reliable code, and love programming <em>robots, system kernels, bare metal and servers</em>.</p>
+      <p class="meta" id="links">
+        <a href="https://github.com/Daksh14">GitHub</a><span class="sep" aria-hidden="true">|</span><a href="https://mailhide.io/e/pcelTq87">Email</a><span class="sep" aria-hidden="true">|</span><a href="https://www.linkedin.com/in/daksh-upadhyay-94a817243/">LinkedIn</a>
+      </p>
+    </header>
+
+    <section class="shelf" id="projects" aria-labelledby="projects-title" data-shelf>
+      <div class="shelf-head reveal">
+        <div>
+          <p class="shelf-eyebrow">Open source &middot; 5 projects</p>
+          <h2 class="shelf-title" id="projects-title">Projects</h2>
+        </div>
+        <div class="shelf-nav" hidden>
+          <button class="shelf-btn" type="button" data-dir="-1" aria-controls="projects-track" aria-label="Previous projects">&larr;</button>
+          <button class="shelf-btn" type="button" data-dir="1" aria-controls="projects-track" aria-label="Next projects">&rarr;</button>
+        </div>
+      </div>
+      <ul class="track reveal" id="projects-track" aria-label="Projects">
+        <li>
+          <a class="card" href="https://github.com/Daksh14/wasm_zero">
+            <div class="card-cover" aria-hidden="true"><span class="card-glyph"><b>#[</b>wasm_zero<b>]</b></span></div>
+            <div class="card-body">
+              <p class="kicker">WASM &middot; Rust</p>
+              <h3 class="card-title">wasm_zero</h3>
+              <p class="card-text">A lightweight WASM FFI binding generator and rkyv serialisation wrapper between TypeScript and Rust, with no_std WASM support.</p>
+              <p class="card-meta"><span>Daksh14/wasm_zero</span><span class="arrow" aria-hidden="true">&nearr;</span></p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://github.com/Daksh14/turtlebot3-rust">
+            <div class="card-cover">
+              <img src="https://i.ibb.co/7JmvBCwc/IMG-3799.jpg" alt="" width="3024" height="2818" loading="lazy" decoding="async" style="object-position: 30% 45%">
+            </div>
+            <div class="card-body">
+              <p class="kicker">Robotics &middot; Rust</p>
+              <h3 class="card-title">Turtlebot3-rust</h3>
+              <p class="card-text">YOLOv8 object detection and ROS2 lidar obstacle avoidance with navigation in Rust for the TurtleBot3.</p>
+              <p class="card-meta"><span>Daksh14/turtlebot3-rust</span><span class="arrow" aria-hidden="true">&nearr;</span></p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://github.com/OctaneWeb/Octane">
+            <div class="card-cover card-cover--logo">
+              <img src="https://avatars.githubusercontent.com/u/65298932" alt="" width="460" height="460" loading="lazy" decoding="async">
+            </div>
+            <div class="card-body">
+              <p class="kicker">Web server &middot; Rust</p>
+              <h3 class="card-title">Octane</h3>
+              <p class="card-text">An experimental, multithreaded web server with its own HTTP implementation.</p>
+              <p class="card-meta"><span>OctaneWeb/Octane</span><span class="arrow" aria-hidden="true">&nearr;</span></p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://github.com/Daksh14/croc-look">
+            <div class="card-cover" aria-hidden="true"><span class="card-glyph"><b>#[</b>proc_macro<b>]</b></span></div>
+            <div class="card-body">
+              <p class="kicker">Dev tool &middot; Rust</p>
+              <h3 class="card-title">croc-look</h3>
+              <p class="card-text">A tool to make testing and debugging proc macros easier.</p>
+              <p class="card-meta"><span>Daksh14/croc-look</span><span class="arrow" aria-hidden="true">&nearr;</span></p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://github.com/Daksh14/Co-Chat">
+            <div class="card-cover" aria-hidden="true"><span class="card-glyph">SignalR<b>()</b></span></div>
+            <div class="card-body">
+              <p class="kicker">Chat app &middot; C#</p>
+              <h3 class="card-title">Co-Chat</h3>
+              <p class="card-text">A real time C# chat application made using SignalR.</p>
+              <p class="card-meta"><span>Daksh14/Co-Chat</span><span class="arrow" aria-hidden="true">&nearr;</span></p>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="card" href="https://github.com/Daksh14">
+            <div class="card-cover card-cover--fit">
+              <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=daksh14&theme=nord_dark" alt="" width="700" height="200" loading="lazy" decoding="async">
+            </div>
+            <div class="card-body">
+              <p class="kicker">Everything else</p>
+              <h3 class="card-title">More on GitHub</h3>
+              <p class="card-text">Contributions, repositories and whatever I&rsquo;m building right now.</p>
+              <p class="card-meta"><span>github.com/Daksh14</span><span class="arrow" aria-hidden="true">&nearr;</span></p>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="shelf" id="talks" aria-labelledby="talks-title" data-shelf>
+      <div class="shelf-head reveal">
+        <div>
+          <p class="shelf-eyebrow">Speaking &middot; 1 talk</p>
+          <h2 class="shelf-title" id="talks-title">Talks</h2>
+        </div>
+        <div class="shelf-nav" hidden>
+          <button class="shelf-btn" type="button" data-dir="-1" aria-controls="talks-track" aria-label="Previous talks">&larr;</button>
+          <button class="shelf-btn" type="button" data-dir="1" aria-controls="talks-track" aria-label="Next talks">&rarr;</button>
+        </div>
+      </div>
+      <ul class="track reveal" id="talks-track" aria-label="Talks">
+        <li>
+          <a class="card" href="./wasm_talk/">
+            <div class="card-cover card-cover--fit card-cover--black">
+              <img src="./wasm_talk/slides/01.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+            </div>
+            <div class="card-body">
+              <p class="kicker">Talk &middot; 11 slides</p>
+              <h3 class="card-title">wasm_zero and developing with WASM targets</h3>
+              <p class="card-text">Rust&rsquo;s WebAssembly targets, crossing the FFI boundary, zero-copy serialisation with rkyv, and Exu.</p>
+              <p class="card-meta"><span>Slides &middot; PDF</span><span class="arrow" aria-hidden="true">&rarr;</span></p>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <div class="third-page" style="display: none">
+      <div class="title-text"><p class="inline-text"><span class="color-7">ITS THIS A DREAM</span><span class="color-5">?</span></p></div>
+      <iframe style="border: 0; width: 100%; height: 42px;" src="https://bandcamp.com/EmbeddedPlayer/album=3328792103/size=small/bgcol=ffffff/linkcol=0687f5/track=1822786663/transparent=true/" seamless><a href="https://fantasy-deluxe.bandcamp.com/album/midnight-radio-deluxe">MIDNIGHT RADIO DELUXE by ΣPSON</a></iframe>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made with <a href="https://www.nordtheme.com/">Nordtheme</a> and <a href="https://fonts.google.com/specimen/Roboto+Flex">Roboto Flex</a></p>
+    <a href="#">&uarr; Back to top</a>
   </footer>
+
   <script src="./assets/scripts/bundle.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {

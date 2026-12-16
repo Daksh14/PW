@@ -4,28 +4,38 @@ $surface: #3B4252;
 $surface-2: #434C5E;
 $surface-3: #4C566A;
 $fg: #ECEFF4;
-$paper: #E5E9F0;
+$fg-2: #D8DEE9;
 $accent: #88C0D0;
 $accent-2: #81A1C1;
+$accent-deep: #4C6A92;  // frost, deepened to read on paper (4.6:1)
+
+// Paper cards: Nord snow storm, a shade down from white. The talk and
+// resume pages use the same values.
+$paper: #E5E9F0;
+$ink: #2E3440;
+$ink-soft: #3B4252;
+$muted: #5B6578;
+$muted-dark: #9AA5B8;
+$rule: #C2CBD9;
+$tint: #D8DEE9;
 
 $background-color: $bg;
 $text: $fg;
 $text-muted: rgba(236, 239, 244, 0.64);
-$text-muted-dark: rgba(46, 52, 64, 0.72);
-$border: rgba(236, 239, 244, 0.14);
-$border-strong: rgba(236, 239, 244, 0.32);
 
-// Material easing + elevation
+// Shape and depth: tight corners, no borders, depth from shadow alone
+$radius-sheet: 14px;
+$radius-card: 14px;
+$radius-inset: 10px;
+$shadow-sheet: 0 20px 70px rgba(0, 0, 0, 0.3);
+$shadow-card: 0 14px 40px rgba(0, 0, 0, 0.28);
+$shadow-card-hover: 0 22px 56px rgba(0, 0, 0, 0.38);
+
 $ease: cubic-bezier(0.2, 0, 0, 1);
-$ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
-$elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
-$elev-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3);
-$elev-5: 0 12px 24px 6px rgba(0, 0, 0, 0.25), 0 6px 10px rgba(0, 0, 0, 0.35);
 
-$font-display: 'Roboto Flex', 'Roboto', system-ui, -apple-system, sans-serif;
-$font-body: 'Roboto Flex', 'Roboto', system-ui, -apple-system, sans-serif;
-$font-mono: 'Roboto Mono', ui-monospace, monospace;
+$font-display: 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-body: 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
 // Legacy utility classes still used in blog markup
-.color-1, .color-2, .color-3, .color-4, .color-7 { color: inherit; }
-.color-5, .color-6, .color-8 { color: $accent; }
+.color-1, .color-2, .color-3, .color-4, .color-5, .color-6, .color-7, .color-8 { color: inherit; }
