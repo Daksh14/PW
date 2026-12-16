@@ -25,16 +25,16 @@
       --night: #2E3440;
       --snow: #ECEFF4;
       --snow-2: #D8DEE9;
-      --paper: #FAFBFC;
+      --paper: #E5E9F0;
       --ink: #2E3440;
       --ink-soft: #3B4252;
       --muted: #5B6578;
       --frost: #88C0D0;
-      --frost-deep: #5E81AC;
+      --frost-deep: #4C6A92;
       --rule: #C7CFDB;
       --ease: cubic-bezier(0.2, 0, 0, 1);
       --sheet-w: min(100% - 2rem, 980px);
-      --radius: 36px;
+      --radius: 14px;
       --sans: 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -93,8 +93,9 @@
 
     .save {
       padding: 0.55rem 1rem;
-      border: 1.5px solid rgba(236, 239, 244, 0.35);
+      border: 0;
       border-radius: 999px;
+      background: rgba(236, 239, 244, 0.1);
       background: transparent;
       color: var(--snow);
       font: inherit;
@@ -107,7 +108,6 @@
     .save:hover,
     .save:focus-visible {
       background: var(--frost);
-      border-color: var(--frost);
       color: var(--night);
     }
 
@@ -253,7 +253,7 @@
     @media (max-width: 640px) {
       :root {
         --sheet-w: 100%;
-        --radius: 26px;
+        --radius: 14px;
       }
 
       .topbar { padding-inline: 1.25rem; }
